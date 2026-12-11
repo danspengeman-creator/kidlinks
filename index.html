@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Kid Links</title>
+  <meta name="theme-color" content="#1b1033">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='16' y='25' text-anchor='middle' font-size='24'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Bungee&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <!--
+    KID LINKS
+    The Lillian and Nolan cards here must always match the masterlinks repo
+    (danspengeman-creator/masterlinks index.html): same links, same order.
+      Lillian view = masterlinks "Lillian" section, then Lillian's card(s) from "Seasonal".
+      Nolan view   = masterlinks "Nolan" section, then Nolan's card(s) from "Seasonal".
+    Card markup is the same <a class="card"> shape as masterlinks, so a card can be copied across as is.
+  -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.4s ease;
+    }
+
+    .view { display: none; position: relative; z-index: 1; }
+    body[data-view="pick"] #pick,
+    body[data-view="lillian"] #lillian,
+    body[data-view="nolan"] #nolan { display: block; }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 18px calc(40px + env(safe-area-inset-bottom));
+    }
+
+    /* Floating background decorations */
+    .floaties {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .floaties span {
+      position: absolute;
+      opacity: 0.22;
+      animation: drift 9s ease-in-out infinite;
+      user-select: none;
+    }
+    @keyframes drift {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-18px) rotate(6deg); }
+    }
+
+    /* ============ PICKER ============ */
+    body[data-view="pick"] {
+      background: linear-gradient(160deg, #1b1033 0%, #2a1748 45%, #14233a 100%);
+      color: #fff;
+    }
+
+    .pick-head {
+      text-align: center;
+      padding: 64px 0 32px;
+    }
+    .pick-head .wave { font-size: 44px; display: block; margin-bottom: 8px; }
+    .pick-head h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(38px, 10vw, 60px);
+      line-height: 1;
+      letter-spacing: -0.01em;
+    }
+    .pick-head p {
+      margin-top: 12px;
+      font-size: 16px;
+      opacity: 0.75;
+    }
+
+    .pick-buttons {
+      display: grid;
+      gap: 18px;
+    }
+    @media (min-width: 560px) {
+      .pick-buttons { grid-template-columns: 1fr 1fr; }
+    }
+
+    .kid-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 190px;
+      border-radius: 26px;
+      text-decoration: none;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      border: 3px solid rgba(255,255,255,0.25);
+    }
+    .kid-btn:active { transform: scale(0.97); }
+    @media (hover: hover) {
+      .kid-btn:hover { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 20px 40px rgba(0,0,0,0.45); }
+    }
+    .kid-btn .emoji { font-size: 58px; line-height: 1; }
+    .kid-btn .name { font-size: 34px; line-height: 1.1; }
+    .kid-btn .sub { font-size: 13px; opacity: 0.9; font-weight: 600; }
+
+    .kid-btn.lillian {
+      background: linear-gradient(135deg, #f472b6 0%, #c084fc 55%, #818cf8 100%);
+    }
+    .kid-btn.lillian .name { font-family: 'Fredoka', sans-serif; font-weight: 700; }
+    .kid-btn.lillian::after {
+      content: '✨';
+      position: absolute;
+      top: 14px; right: 18px;
+      font-size: 24px;
+      animation: twinkle 1.8s ease-in-out infinite;
+    }
+
+    .kid-btn.nolan {
+      background:
+        repeating-linear-gradient(135deg, rgba(0,0,0,0.06) 0 10px, transparent 10px 20px),
+        linear-gradient(135deg, #b91c1c 0%, #7c2d12 50%, #1e3a5f 100%);
+    }
+    .kid-btn.nolan .name { font-family: 'Bungee', sans-serif; letter-spacing: 0.02em; }
+    .kid-btn.nolan::after {
+      content: '🏁';
+      position: absolute;
+      top: 14px; right: 18px;
+      font-size: 24px;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+
+    /* ============ SHARED KID PAGE ============ */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0 0;
+    }
+    .switch-btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .kid-head {
+      text-align: center;
+      padding: 24px 0 28px;
+    }
+    .kid-head .big-emoji { font-size: 54px; display: block; margin-bottom: 6px; }
+    .kid-head h1 { font-size: clamp(36px, 10vw, 56px); line-height: 1; }
+    .kid-head p { margin-top: 10px; font-size: 15px; }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas:
+        "icon top arrow"
+        "icon desc arrow"
+        "icon tags arrow";
+      column-gap: 14px;
+      row-gap: 4px;
+      align-items: center;
+      padding: 16px 16px 16px 14px;
+      border-radius: 20px;
+      text-decoration: none;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      min-height: 84px;
+    }
+    .card:active { transform: scale(0.98); }
+    @media (hover: hover) {
+      .card:hover { transform: translateY(-3px); }
+    }
+
+    .card-top { grid-area: top; display: contents; }
+    .card-icon {
+      grid-area: icon;
+      width: 54px; height: 54px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      line-height: 1;
+      background: color-mix(in srgb, var(--card-accent, #888) 22%, transparent);
+      border: 2px solid color-mix(in srgb, var(--card-accent, #888) 55%, transparent);
+    }
+    .card-name { grid-area: top; font-size: 19px; line-height: 1.15; }
+    .card-desc { grid-area: desc; font-size: 13px; line-height: 1.45; }
+    .card-url { display: none; }
+    .card-tags { grid-area: tags; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+    .tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .card-arrow {
+      grid-area: arrow;
+      font-size: 22px;
+      font-weight: 700;
+      transition: transform 0.15s ease;
+    }
+    @media (hover: hover) {
+      .card:hover .card-arrow { transform: translateX(4px); }
+    }
+
+    .kid-foot {
+      text-align: center;
+      font-size: 12px;
+      margin-top: 32px;
+      opacity: 0.7;
+    }
+
+    /* ============ LILLIAN THEME ============ */
+    body[data-view="lillian"] {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(244,114,182,0.35), transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(167,139,250,0.35), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(129,140,248,0.3), transparent 50%),
+        linear-gradient(180deg, #2a0f3d 0%, #3b1559 50%, #22104a 100%);
+      color: #fdf2ff;
+    }
+    #lillian .kid-head h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      background: linear-gradient(90deg, #f9a8d4, #e9d5ff, #c4b5fd, #f9a8d4);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 5s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: 200% center; } }
+    #lillian .kid-head p { color: #f5d0fe; }
+    #lillian .switch-btn {
+      background: rgba(255,255,255,0.12);
+      color: #fce7f3;
+      border: 2px solid rgba(249,168,212,0.5);
+    }
+    #lillian .card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.13), rgba(255,255,255,0.05));
+      border: 2px solid rgba(249,168,212,0.35);
+      box-shadow: 0 8px 24px rgba(20,0,40,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    @media (hover: hover) {
+      #lillian .card:hover { border-color: #f9a8d4; box-shadow: 0 12px 30px rgba(236,72,153,0.35); }
+    }
+    #lillian .card-name { font-family: 'Fredoka', sans-serif; font-weight: 600; color: #fff; }
+    #lillian .card-desc { color: #f3e8ff; opacity: 0.85; }
+    #lillian .card-arrow { color: #f9a8d4; }
+    #lillian .tag { background: rgba(249,168,212,0.18); color: #fbcfe8; }
+    #lillian .tag.accent { background: color-mix(in srgb, var(--card-accent) 30%, transparent); color: #fff; }
+
+    /* ============ NOLAN THEME ============ */
+    body[data-view="nolan"] {
+      background:
+        repeating-linear-gradient(115deg, rgba(0,0,0,0.05) 0 14px, transparent 14px 28px),
+        radial-gradient(circle at 50% 0%, rgba(185,28,28,0.35), transparent 55%),
+        linear-gradient(180deg, #1e2a3d 0%, #3a2618 55%, #5b3a1e 100%);
+      color: #f5efe6;
+    }
+    #nolan .kid-head h1 {
+      font-family: 'Bungee', sans-serif;
+      font-weight: 400;
+      color: #fff;
+      text-shadow: 3px 3px 0 #b91c1c, 6px 6px 0 #1e3a5f;
+      letter-spacing: 0.02em;
+    }
+    #nolan .kid-head p { color: #fcd9b6; font-weight: 700; }
+    #nolan .switch-btn {
+      background: #1e3a5f;
+      color: #fff;
+      border: 2px solid #b91c1c;
+    }
+    #nolan .card {
+      background: #f5efe6;
+      border: 3px solid #1e3a5f;
+      box-shadow: 5px 5px 0 #b91c1c;
+    }
+    #nolan .card:active { box-shadow: 2px 2px 0 #b91c1c; }
+    @media (hover: hover) {
+      #nolan .card:hover { box-shadow: 7px 8px 0 #b91c1c; }
+    }
+    /* baseball stitching on the left edge */
+    #nolan .card::before {
+      content: '';
+      position: absolute;
+      left: 5px; top: 12px; bottom: 12px;
+      width: 2px;
+      background: repeating-linear-gradient(180deg, #dc2626 0 5px, transparent 5px 10px);
+      opacity: 0.6;
+    }
+    #nolan .card-name { font-family: 'Bungee', sans-serif; font-size: 17px; color: #1e3a5f; }
+    #nolan .card-desc { color: #4a3728; }
+    #nolan .card-arrow { color: #b91c1c; }
+    #nolan .card-icon { background: #fff; border-color: #1e3a5f; }
+    #nolan .tag { background: #e7dccb; color: #5b3a1e; }
+    #nolan .tag.accent { background: #1e3a5f; color: #fff; }
+    #nolan .kid-foot { color: #fcd9b6; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body data-view="pick">
+
+<div class="floaties" id="floaties" aria-hidden="true"></div>
+
+<!-- ======================= PICKER ======================= -->
+<section class="view" id="pick">
+  <div class="container">
+    <div class="pick-head">
+      <span class="wave">👋</span>
+      <h1>Who are you?</h1>
+      <p>Tap your name to see your links!</p>
+    </div>
+    <div class="pick-buttons">
+      <a class="kid-btn lillian" href="#lillian">
+        <span class="emoji">🦄</span>
+        <span class="name">Lillian</span>
+        <span class="sub">Unicorns, magic and sparkles</span>
+      </a>
+      <a class="kid-btn nolan" href="#nolan">
+        <span class="emoji">⚾</span>
+        <span class="name">Nolan</span>
+        <span class="sub">Baseball, dirt bikes and quads</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= LILLIAN ======================= -->
+<section class="view" id="lillian">
+  <div class="container">
+    <div class="topbar">
+      <a class="switch-btn" href="#">← Not Lillian?</a>
+    </div>
+    <div class="kid-head">
+      <span class="big-emoji">🦄</span>
+      <h1>Lillian's Links</h1>
+      <p>✨ Pick something magical ✨</p>
+    </div>
+
+    <div class="cards">
+
+      <!-- Lillian's Calendar -->
+      <a class="card" href="https://danspengeman-creator.github.io/lillians_calendar/" target="_blank"
+         style="--card-accent: #fb923c;">
+        <div class="card-top">
+          <span class="card-icon">📅</span>
+          <span class="card-name">Lillian's Calendar</span>
+        </div>
+        <span class="card-arrow">→</span>
+        <div class="card-url">danspengeman-creator.github.io/lillians_calendar/</div>
+        <div class="card-desc">Lillian's personal calendar.</div>
+        <div class="card-tags">
+          <span class="tag accent">Kids</span>
+          <span class="tag">Single File</span>
+        </div>
+      </a>
+
+      <!-- Lillian's Video Messages -->
+      <a class="card" href="https://danspengeman-creator.github.io/messages/" target="_blank"
+         style="--card-accent: #fb923c;">
+        <div class="card-top">
+          <span class="card-icon">🎥</span>
+          <span class="card-name">Lillian's Video Messages</span>
+        </div>
+        <span class="card-arrow">→</span>
+        <div class="card-url">danspengeman-creator.github.io/messages/</div>
+        <div class="card-desc">Lets Lillian share unlisted YouTube videos with her friends.</div>
+        <div class="card-tags">
+          <span class="tag accent">Kids</span>
+          <span class="tag">YouTube</span>
+          <span class="tag">Single File</span>
+        </div>
+      </a>
+
+      <!-- Ice Cream Flavor Log -->
+      <a class="card" href="https://danspengeman-creator.github.io/icecreams/" target="_blank"
+         style="--card-accent: #f9a8d4;">
+        <div class="card-top">
+          <span class="card-icon">🍦</span>
+          <span class="card-name">Ice Cream Flavor Log</span>
+        </div>
+        <span class="card-arrow">→</span>
+        <div class="card-url">danspengeman-creator.github.io/icecreams/</div>
+        <div class="card-desc">Logs ice cream flavors tried and Lillian's ranked preferences.</div>
+        <div class="card-tags">
+          <span class="tag accent">Kids</span>
+          <span class="tag">Single File</span>
+        </div>
+      </a>
+
+      <!-- Pong -->
+      <a class="card" href="https://danspengeman-creator.github.io/pong/" target="_blank"
+         style="--card-accent: #22d3ee;">
+        <div class="card-top">
+          <span class="card-icon">🏓</span>
+          <span class="card-name">Pong</span>
+        </div>
+        <span class="card-arrow">→</span>
+        <div class="card-url">danspengeman-creator.github.io/pong/</div>
+        <div class="card-desc">A twist on Pong, made mostly by Lillian with a little help from Dan.</div>
+        <div class="card-tags">
+          <span class="tag accent">Game</span>
+          <span class="tag">Kids</span>
+          <span class="tag">Single File</span>
+        </div>
+      </a>
+
+      <!-- The Latin Spellbook -->
+      <a class="card" href="https://danspengeman-creator.github.io/latin_spells/" target="_blank"
+         style="--card-accent: #a78bfa;">
+        <div class="card-top">
+          <span class="card-icon">🪄</span>
+          <span class="card-name">The Latin Spellbook</span>
+        </div>
+        <span class="card-arrow">→</span>
+        <div class="card-url">danspengeman-creator.github.io/latin_spells/</div>
+        <div class="card-desc">Wave your wand and hear Harry Potter spells in Latin and English. Lumos! Discover what every incantation really means.</div>
+        <div class="card-tags">
+          <span class="tag accent">Kids</span>
+          <span class="tag">Harry Potter</span>
+          <span class="tag">Audio</span>
+        </div>
+      </a>
+
+      <!-- Lillian's Birthday Party (from masterlinks Seasonal) -->
+      <a class="card" href="https://spengeman.com/lillian-party" target="_blank"
+         style="--card-accent: #c084fc;">
+        <div class="card-top">
+          <span class="card-icon">🎀</span>
+          <span class="card-name">Lillian's Birthday Party</span>
+        </div>
+        <span class="card-arrow">→</span>
+        <div class="card-url">spengeman.com/lillian-party</div>
+        <div class="card-desc">Party planning and tracking for Lillian's annual birthday celebration.</div>
+        <div class="card-tags">
+          <span class="tag accent">Seasonal</span>
+          <span class="tag">Single File</span>
+        </div>
+      </a>
+
+    </div>
+
+    <p class="kid-foot">🌈 Made with love by Dad 💜</p>
+  </div>
+</section>
+
+<!-- ======================= NOLAN ======================= -->
+<section class="view" id="nolan">
+  <div class="container">
+    <div class="topbar">
+      <a class="switch-btn" href="#">← Not Nolan?</a>
+    </div>
+    <div class="kid-head">
+      <span class="big-emoji">⚾</span>
+      <h1>Nolan's Links</h1>
+      <p>🏍️ Batter up! Let's ride! 🏁</p>
+    </div>
+
+    <div class="cards">
+
+      <!-- Field IQ -->
+      <a class="card" href="https://claude.ai/artifact/YYXtvDiCAQ7UE4JPvT9ruU" target="_blank"
+         style="--card-accent: #4ade80;">
+        <div class="card-top">
+          <span class="card-icon">⚾</span>
+          <span class="card-name">Field IQ</span>
+        </div>
+        <span class="card-arrow">→</span>
+        <div class="card-url">claude.ai/artifact/YYXtvDiCAQ7UE4JPvT9ruU</div>
+        <div class="card-desc">Youth baseball situation builder for practicing game scenarios.</div>
+        <div class="card-tags">
+          <span class="tag accent">Baseball</span>
+          <span class="tag">Training</span>
+        </div>
+      </a>
+
+      <!-- Nolan's Birthday Party (from masterlinks Seasonal) -->
+      <a class="card" href="https://danspengeman-creator.github.io/nolan_birthday/" target="_blank"
+         style="--card-accent: #4ade80;">
+        <div class="card-top">
+          <span class="card-icon">🚲</span>
+          <span class="card-name">Nolan's Birthday Party</span>
+        </div>
+        <span class="card-arrow">→</span>
+        <div class="card-url">danspengeman-creator.github.io/nolan_birthday/</div>
+        <div class="card-desc">Invitation and RSVP site for Nolan's 7th birthday park day at Shark River Park.</div>
+        <div class="card-tags">
+          <span class="tag accent">Seasonal</span>
+          <span class="tag">Single File</span>
+        </div>
+      </a>
+
+    </div>
+
+    <p class="kid-foot">⚾ Made by Dad for the MVP 🏆</p>
+  </div>
+</section>
+
+<script>
+  const FLOATIES = {
+    pick:    ['🦄', '⚾', '✨', '🏍️', '🌈', '🏁', '⭐', '🧢'],
+    lillian: ['🦄', '✨', '🪄', '🌈', '⭐', '💜', '🦉', '⚡', '🏰', '💖'],
+    nolan:   ['⚾', '🏍️', '🏁', '🧢', '🏆', '🥎', '🛞', '⭐', '🏟️', '💨']
+  };
+
+  function renderFloaties(view) {
+    const box = document.getElementById('floaties');
+    const set = FLOATIES[view] || FLOATIES.pick;
+    box.innerHTML = '';
+    const count = window.innerWidth < 600 ? 12 : 18;
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      s.textContent = set[i % set.length];
+      s.style.left = (Math.random() * 95) + '%';
+      s.style.top = (Math.random() * 95) + '%';
+      s.style.fontSize = (18 + Math.random() * 22) + 'px';
+      s.style.animationDelay = (-Math.random() * 9) + 's';
+      s.style.animationDuration = (7 + Math.random() * 6) + 's';
+      box.appendChild(s);
+    }
+  }
+
+  const THEME_COLORS = { pick: '#1b1033', lillian: '#2a0f3d', nolan: '#1e2a3d' };
+  const TITLES = { pick: 'Kid Links', lillian: "Lillian's Links", nolan: "Nolan's Links" };
+
+  function route() {
+    const h = location.hash.replace('#', '').toLowerCase();
+    const view = (h === 'lillian' || h === 'nolan') ? h : 'pick';
+    document.body.dataset.view = view;
+    document.title = TITLES[view];
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', THEME_COLORS[view]);
+    renderFloaties(view);
+    window.scrollTo(0, 0);
+  }
+
+  window.addEventListener('hashchange', route);
+  route();
+</script>
+
+</body>
+</html>
